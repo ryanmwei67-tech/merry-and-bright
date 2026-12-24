@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798111120101,
+      "tag": "0000_create_wishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798111881439,
+      "tag": "0001_tighten_wishes_insert_policy",
+      "breakpoints": true
+    }
+  ]
+}
