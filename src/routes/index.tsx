@@ -20,7 +20,8 @@ const DESCRIPTION =
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(wishesQueryOptions),
+  // Wishes are optional decoration for the page; never let them block the greeting.
+  loader: ({ context }) => context.queryClient.ensureQueryData(wishesQueryOptions).catch(() => undefined),
   head: () => ({
     meta: [
       { title: TITLE },

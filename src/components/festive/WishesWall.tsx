@@ -18,7 +18,8 @@ const fieldClass =
 
 export function WishesWall() {
   const queryClient = useQueryClient();
-  const { data: wishes } = useSuspenseQuery(wishesQueryOptions);
+  const { data } = useSuspenseQuery(wishesQueryOptions);
+  const { wishes, available } = data;
   const [message, setMessage] = useState("");
   const [author, setAuthor] = useState("");
   const [color, setColor] = useState<OrnamentColor>("gold");
@@ -58,6 +59,7 @@ export function WishesWall() {
         text="Write a wish and it becomes a glowing ornament, on the tree and here on the wall, for everyone who visits."
       />
 
+      {available && (
       <form onSubmit={submit} noValidate className="glass mx-auto mt-12 max-w-3xl rounded-3xl p-6 sm:p-8">
         <div className="grid gap-2">
           <div className="flex items-baseline justify-between gap-3">
@@ -124,8 +126,16 @@ export function WishesWall() {
           {mutation.isPending ? "Hanging your wish..." : "Hang My Wish"}
         </Button>
       </form>
+      )}
 
-      {wishes.length === 0 ? (
+      {!available ? (
+        <div role="status" className="glass mx-auto mt-12 max-w-xl rounded-3xl p-8 text-center">
+          <p className="font-display text-2xl">The wishes wall is resting for now</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Wishes can&apos;t be loaded or added at the moment. Please check back soon.
+          </p>
+        </div>
+      ) : wishes.length === 0 ? (
         <p className="mx-auto mt-12 max-w-md text-center text-muted-foreground">
           The wall is waiting for its first wish. Yours could be the one.
         </p>
