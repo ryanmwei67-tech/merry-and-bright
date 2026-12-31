@@ -28,30 +28,49 @@ export const wishInputSchema = z.object({
 
 export type WishInput = z.infer<typeof wishInputSchema>;
 
-/** The newest wishes, newest first. */
+export interface WishesState {
+  wishes: Wish[];
+  /** False when the wishes backend is unreachable or not configured. */
+  available: boolean;
+}
+
+/** The newest wishes, newest first. Never rejects: a backend outage must not take the page down. */
 export const wishesQueryOptions = queryOptions({
   queryKey: ["wishes"],
   staleTime: 30_000,
-  queryFn: async (): Promise<Wish[]> => {
-    const { data, error } = await supabase
-      .from("wishes")
-      .select("id, message, author, color, created_at")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: true })
-      .limit(WISH_LIMIT);
-    if (error) throw new Error("The wishes could not be loaded.");
-    return data.map((row) => ({
-      id: row.id,
-      message: row.message,
-      author: row.author,
-      color: isOrnamentColor(row.color) ? row.color : "gold",
-      createdAt: row.created_at,
-    }));
+  queryFn: async (): Promise<WishesState> => {
+    try {
+      const { data, error } = await supabase
+        .from("wishes")
+        .select("id, message, author, color, created_at")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .limit(WISH_LIMIT);
+      if (error) throw error;
+      return {
+        available: true,
+        wishes: data.map((row) => ({
+          id: row.id,
+          message: row.message,
+          author: row.author,
+          color: isOrnamentColor(row.color) ? row.color : "gold",
+          createdAt: row.created_at,
+        })),
+      };
+    } catch (error) {
+      console.error("[v0] Wishes could not be loaded:", error);
+      return { wishes: [], available: false };
+    }
   },
 });
 
 export async function addWish(input: WishInput): Promise<void> {
   const wish = wishInputSchema.parse(input);
-  const { error } = await supabase.from("wishes").insert(wish);
-  if (error) throw new Error("Your wish could not be saved. Please try again.");
+  try {
+    const { error } = await supabase.from("wishes").insert(wish);
+    if (error) throw error;
+  } catch (error) {
+    console.error("[v0] Wish could not be saved:", error);
+    throw new Error("Wishes can't be saved right now. Please try again soon.");
+  }
 }

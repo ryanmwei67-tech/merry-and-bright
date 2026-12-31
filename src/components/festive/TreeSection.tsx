@@ -79,7 +79,8 @@ function Ornament({ color, lit, index, wish }: { color: OrnamentColor; lit: bool
 
 export function TreeSection() {
   const [lit, setLit] = useState(false);
-  const { data: wishes } = useSuspenseQuery(wishesQueryOptions);
+  const { data } = useSuspenseQuery(wishesQueryOptions);
+  const wishes = data.wishes;
   const toggle = () => setLit((v) => !v);
 
   return (
